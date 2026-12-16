@@ -94,17 +94,20 @@ Deltx then applies contextual issue weighting and
 SQUALE-inspired nonlinear aggregation to four 0–100 quality scores. Parameters
 are a reproducible research baseline and still require calibration.
 
-See [the dataset and scoring guide](docs/scoring/README.md) for the architecture,
-exact formulas, configuration, Docker setup, schema and limitations. Existing
-`deltx-extract` AI-only Parquet extraction remains available.
+See the module guides for full details:
+
+- [AI authorship detection](docs/detection/README.md) (`deltx-detect`)
+- [AI-only Parquet extraction and visualization](docs/extraction/README.md) (`deltx-extract` / `deltx extract` and `deltx-visualize`)
+- [Full 15-feature dataset and SQUALE scoring](docs/scoring/README.md) (`deltx dataset` and `deltx sonar`)
 
 ### Run the tests
 
 ```bash
-poetry run pytest              # unit + integration (offline, LM mocked)
-poetry run pytest tests/scoring/ -v  # scoring module only
-poetry run ruff check src/
-poetry run mypy src/
+poetry run pytest --cov-fail-under=80  # unit + integration (offline, LM mocked)
+poetry run pytest tests/scoring/ -v    # scoring module only
+poetry run ruff check .
+poetry run ruff format --check .
+poetry run mypy src tests
 ```
 
 Tests never download the checkpoint. Anything requiring real weights is marked

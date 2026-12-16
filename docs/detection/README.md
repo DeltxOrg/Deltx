@@ -162,8 +162,8 @@ commit.ai_confidence_pct  # LOC-weighted, [0, 100]
 ```
 
 ```bash
-poetry run deltx-detect analyze --file module.py
-poetry run deltx-detect analyze-dir --dir src/my_package
+poetry run deltx-detect analyze --file module.py [--verbose]
+poetry run deltx-detect analyze-dir --dir src/my_package [--verbose]
 ```
 
 Skipped automatically: non-`.py`, `setup.py`, `conftest.py`, and anything under
@@ -172,8 +172,10 @@ counted as 0.0; a commit with nothing scorable scores 0.0.
 
 ## Configuration
 
-`DeltxConfig` is a Pydantic `BaseSettings`; every field is overridable via a
-`DELTX_`-prefixed environment variable or `.env` (e.g. `DELTX_DEVICE=cuda`).
+`DeltxConfig` inherits from `PrefixedSettings` (a Pydantic `BaseSettings`
+subclass in `deltx.common.settings`), so every field is overridable via a
+`DELTX_`-prefixed environment variable or `.env` (e.g. `DELTX_DEVICE=cuda`)
+without colliding with `SONAR_*` keys while still rejecting typos (`extra="forbid"`).
 
 | Field | Default | Purpose |
 |-------|---------|---------|

@@ -42,7 +42,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
-# Downloaded language model (Salesforce/codegen-350M-mono) + trained classifier.
+# Downloaded detector checkpoints (e.g. DroidDetect-Base-Binary).
 data/models/*
 !data/models/.gitkeep
 

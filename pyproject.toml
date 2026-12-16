@@ -25,7 +25,7 @@ networkx = "^3.3"
 # Floor, not cap: pyarrow 16.x bundles DLLs that break `import torch` on Windows
 # (WinError 1114 on c10.dll) once pandas auto-imports it. 24.0 is conflict-free.
 pyarrow = ">=24.0"
-# Pulled in transitively by transformers, but dataset.py imports it directly.
+# Pulled in transitively by transformers, but detection/modeling.py imports it directly.
 # A floor, not a cap: capping this pins transformers to an old release.
 huggingface-hub = ">=0.23"
 # Pulled in transitively by transformers, but the extraction CLI imports it

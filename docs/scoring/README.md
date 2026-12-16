@@ -2,7 +2,9 @@
 
 `deltx dataset /path/to/repository --output dataset.csv` builds one row per
 meaningful Python checkpoint. `--no-filter` and `-no-filter` process every
-reachable checkpoint. Both modes analyze Python only, including Python tests.
+reachable checkpoint; `--scoring-config` loads a JSON `ScoringConfig` and
+`--device` selects `auto`, `cpu`, or `cuda` for Stage 2 AI inference. Both
+modes analyze Python only, including Python tests.
 
 ## Default checkpoint filter
 
@@ -236,7 +238,11 @@ Repeated impacts for one dimension reduce to their strongest severity, independe
 of ordering, so one issue contributes at most once to each dimension.
 MQR INFO/LOW/MEDIUM/HIGH/BLOCKER normalize to the existing
 INFO/MINOR/MAJOR/CRITICAL/BLOCKER buckets (1/2/3/4/5). The four CSV density
-columns keep their names and count each issue once at its maximum impact.
+columns keep their names and count each issue once at its maximum impact per
+KLOC (`INFO` issues still enter SQUALE scoring at weight 1 without a separate
+CSV density column). The CSV `cognitive_complexity` column records the raw
+project-level Sonar measure, whereas Maintainability's SQUALE practice
+normalizes it per KLOC internally.
 Unknown severities fail rather than receiving a default weight. Do not mix rows
 from different scoring baselines as if they used the same targets.
 
