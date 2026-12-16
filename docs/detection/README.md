@@ -162,8 +162,8 @@ commit.ai_confidence_pct  # LOC-weighted, [0, 100]
 ```
 
 ```bash
-poetry run deltx-detect analyze --file module.py [--verbose]
-poetry run deltx-detect analyze-dir --dir src/my_package [--verbose]
+uv run deltx-detect analyze --file module.py [--verbose]
+uv run deltx-detect analyze-dir --dir src/my_package [--verbose]
 ```
 
 Skipped automatically: non-`.py`, `setup.py`, `conftest.py`, and anything under
@@ -197,8 +197,8 @@ padding really does change the output.
 ## Testing
 
 ```bash
-poetry run pytest              # default suite; no downloads, detector mocked
-poetry run pytest -m slow      # real weights (569 MB first run)
+uv run pytest              # default suite; no downloads, detector mocked
+uv run pytest -m slow      # real weights (569 MB first run)
 ```
 
 The offline guarantee comes from `-m 'not slow'` in `addopts`, not from the

@@ -6,7 +6,7 @@ services:
     pull_policy: always
     ports:
       # `deltx sonar up` derives this binding from SONAR_HOST_URL in .env.
-      - "${DELTX_SONAR_BIND:?Use poetry run deltx sonar up}:9000"
+      - "${DELTX_SONAR_BIND:?Use uv run deltx sonar up}:9000"
     environment:
       SONAR_WEB_CONTEXT: "${DELTX_SONAR_CONTEXT:-}"
     volumes:

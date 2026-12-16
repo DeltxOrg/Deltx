@@ -65,7 +65,7 @@ python extract_ai_confidence.py \
   --device cuda
 ```
 
-Equivalent installed entry points: `poetry run deltx-extract …` or `poetry run deltx extract …`.
+Equivalent installed entry points: `uv run deltx-extract …` or `uv run deltx extract …`.
 
 | Option | Required | Default | Purpose |
 |--------|----------|---------|---------|
@@ -179,7 +179,7 @@ history without loading the table by hand.
 ```bash
 python visualize_ai_confidence.py --input results/repo_ai_confidence.parquet
 # or, installed:
-poetry run deltx-visualize --input results/repo_ai_confidence.parquet
+uv run deltx-visualize --input results/repo_ai_confidence.parquet
 ```
 
 Five figures are written to `<input-dir>/<repo>_charts/` (override with
@@ -204,7 +204,7 @@ and shown only as the timeline rug, never counted as `0`.
 ## Testing
 
 ```bash
-poetry run pytest tests/extraction        # real git, mocked detector — no download
+uv run pytest tests/extraction        # real git, mocked detector — no download
 ```
 
 The tests script real Git repositories (fast, offline, deterministic) to

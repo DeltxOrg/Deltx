@@ -41,13 +41,13 @@ points. Dataset extraction owns the complete scan, context and scoring workflow.
 ```bash
 # For a new checkout, copy .env.example to .env. Keep an existing .env.
 # Set SONAR_HOST_URL in .env, then:
-poetry run deltx sonar up
+uv run deltx sonar up
 # Open SONAR_HOST_URL, complete initial setup, and create a User token
 # with Browse, Execute Analysis, and project-creation permission if needed.
 # Set SONAR_TOKEN in the environment or your untracked .env file.
-poetry run deltx dataset /path/to/python-repository --output dataset.csv
-poetry run deltx dataset /path/to/python-repository --output all.csv --no-filter
-poetry run deltx sonar down  # retains volumes
+uv run deltx dataset /path/to/python-repository --output dataset.csv
+uv run deltx dataset /path/to/python-repository --output all.csv --no-filter
+uv run deltx sonar down  # retains volumes
 ```
 
 The stack uses **`sonarqube:latest`** (Community Build) and
@@ -103,8 +103,8 @@ are unchanged; regenerate them into a new output to compare the new baseline.
 If the old Deltx stack is still running, stop it without deleting its volumes:
 
 ```bash
-COMPOSE_PROJECT_NAME=deltx-sonarqube poetry run deltx sonar down
-poetry run deltx sonar up
+COMPOSE_PROJECT_NAME=deltx-sonarqube uv run deltx sonar down
+uv run deltx sonar up
 ```
 
 To retain old server accounts, profiles and analysis history, follow SonarSource's
@@ -343,7 +343,9 @@ feature schema explicitly:
 import pandas as pd
 from deltx.common.models import CommitDataVector
 
-frame = pd.read_csv("dataset.csv", dtype={"repository": "string", "commit_hash": "string"})
+frame = pd.read_csv(
+    "dataset.csv", dtype={"repository": "string", "commit_hash": "string"}
+)
 feature_columns = list(CommitDataVector.model_fields)
 series_by_repository = {
     repository: rows.loc[:, feature_columns].to_numpy(dtype="float32")
@@ -385,8 +387,8 @@ and any other learned preprocessing on training history only. Exclude or flag
 rows without AI evidence instead of interpreting their fallback zero as a
 human-authored label.
 
-Run `poetry run pytest --cov-fail-under=80`, `poetry run ruff check .`,
-`poetry run ruff format --check .`, and `poetry run mypy src tests`. Unit tests
+Run `uv run pytest --cov-fail-under=80`, `uv run ruff check .`,
+`uv run ruff format --check .`, and `uv run mypy src tests`. Unit tests
 use real temporary Git histories and mocked Docker/HTTP/detection. An optional
 real scanner test runs only with `DELTX_RUN_SONAR_INTEGRATION=1` and a configured
 token; it does not download detector weights.

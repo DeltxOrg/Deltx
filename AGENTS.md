@@ -12,7 +12,9 @@ Deltx is a PhD research prototype (with product ambitions) that predicts softwar
 .
 ├── AGENTS.md                  # Canonical cross-agent instructions (imported by CLAUDE.md)
 ├── CLAUDE.md                  # Thin @AGENTS.md shim for Claude Code
-├── pyproject.toml             # Poetry config, CLI scripts, ruff/mypy/pytest config
+├── pyproject.toml             # uv / PEP 621 config, CLI scripts, ruff/mypy/pytest config
+├── uv.lock                    # Committed cross-platform lockfile
+├── .python-version            # Pinned Python 3.12 for uv
 ├── .env.example               # SONAR_HOST_URL / SONAR_TOKEN template
 ├── extract_ai_confidence.py   # Script shim -> deltx.extraction.cli:main
 ├── visualize_ai_confidence.py # Script shim -> deltx.extraction.visualize:main
@@ -59,12 +61,12 @@ Deltx is a PhD research prototype (with product ambitions) that predicts softwar
 
 ## Technology Stack & Critical Version Constraints
 
-- **Implemented runtime:** Python 3.12, Poetry, PyTorch (`^2.3`), HuggingFace Transformers (`>=4.48,<5`), `huggingface-hub` (`>=0.23`), Pydantic v2 (`^2.7`), `pydantic-settings` (`^2.3`), Click (`^8.1`), Rich (`^13.7`), pandas (`^2.2`), pyarrow (`>=24.0`), numpy (`^1.26`), scipy (`^1.13`), scikit-learn (`^1.4`), networkx (`^3.3`), matplotlib (`^3.8`), tqdm (`^4.65`), and Docker (`sonarqube:latest` + `sonarsource/sonar-scanner-cli:latest`).
+- **Implemented runtime:** Python 3.12, `uv`, PyTorch (`>=2.3,<3`), HuggingFace Transformers (`>=4.48,<5`), `huggingface-hub` (`>=0.23`), Pydantic v2 (`>=2.7,<3`), `pydantic-settings` (`>=2.3,<3`), Click (`>=8.1,<9`), Rich (`>=13.7,<14`), pandas (`>=2.2,<3`), pyarrow (`>=24.0`), numpy (`>=2.0,<3`), scipy (`>=1.13,<2`), scikit-learn (`>=1.4,<2`), networkx (`>=3.3,<4`), matplotlib (`>=3.8,<4`), tqdm (`>=4.65`), and Docker (`sonarqube:latest` + `sonarsource/sonar-scanner-cli:latest`).
 - **Planned (Stages 4–5, not yet in `pyproject.toml`):** PatchTST forecasting and SHAP explainability.
 - **Dev & CI:** `pytest`, `pytest-cov`, `ruff`, `mypy` (`strict = true` + `pydantic.mypy`), `hypothesis`, `pre-commit`, GitHub Actions (`.github/workflows/ci.yml`).
 
 > **Do not break these dependency pins:**
-> - **`pyarrow >= 24.0` (floor, not cap):** Earlier releases (16.x confirmed) bundle DLLs that break `import torch` on Windows (`WinError 1114` on `c10.dll`) once pandas auto-imports pyarrow.
+> - **`pyarrow >= 24.0` (floor, not cap) & `numpy >= 2.0,<3`:** Earlier pyarrow releases (16.x confirmed) bundle DLLs that break `import torch` on Windows (`WinError 1114` on `c10.dll`) once pandas auto-imports pyarrow, while `pyarrow >= 26` requires NumPy 2.0+ at runtime.
 > - **`transformers >= 4.48,<5`:** ModernBERT requires `>= 4.48`; version 5 removes `build_inputs_with_special_tokens`, which `DroidDetector._forward` uses.
 > - **`huggingface-hub >= 0.23` and `tqdm >= 4.65` (floors, not caps):** Capping these pins `transformers` to outdated releases.
 > - **Never add `sentence-transformers` as a runtime dependency:** Only needed for training-time triplet loss, which inference omits.
@@ -72,29 +74,32 @@ Deltx is a PhD research prototype (with product ambitions) that predicts softwar
 ## Commands
 
 ```bash
+# Environment setup
+uv sync                                 # Installs runtime + dev dependencies from uv.lock
+
 # Quality checks (run before committing)
-poetry run pytest --cov-fail-under=80   # Default offline suite (addopts includes -m 'not slow')
-poetry run ruff check .                 # CI checks src/; check full repo locally
-poetry run ruff format --check .
-poetry run mypy src tests               # CI checks src/; check src + tests locally
+uv run pytest --cov-fail-under=80       # Default offline suite (addopts includes -m 'not slow')
+uv run ruff check .                     # CI checks src/; check full repo locally
+uv run ruff format --check .
+uv run mypy src tests                   # CI checks src/; check src + tests locally
 
 # Opt-in heavy / live tests
-poetry run pytest -m slow               # Downloads ~569 MB DroidDetect checkpoint; verifies label order
-DELTX_RUN_SONAR_INTEGRATION=1 poetry run pytest tests/scoring/test_integration.py
+uv run pytest -m slow                   # Downloads ~569 MB DroidDetect checkpoint; verifies label order
+DELTX_RUN_SONAR_INTEGRATION=1 uv run pytest tests/scoring/test_integration.py
 
 # Stage 2: AI detection CLI
-poetry run deltx-detect analyze --file path/to/module.py [--verbose]
-poetry run deltx-detect analyze-dir --dir path/to/package [--verbose]
+uv run deltx-detect analyze --file path/to/module.py [--verbose]
+uv run deltx-detect analyze-dir --dir path/to/package [--verbose]
 
 # Stage 1 + 3: Full 15-feature dataset CSV + SonarQube lifecycle
-poetry run deltx sonar up               # Starts sonarqube:latest using SONAR_HOST_URL from .env
-poetry run deltx dataset /path/to/repo --output dataset.csv [--no-filter] [--scoring-config cfg.json] [--device auto|cpu|cuda]
-poetry run deltx sonar down             # Stops managed stack, preserves volumes
+uv run deltx sonar up                   # Starts sonarqube:latest using SONAR_HOST_URL from .env
+uv run deltx dataset /path/to/repo --output dataset.csv [--no-filter] [--scoring-config cfg.json] [--device auto|cpu|cuda]
+uv run deltx sonar down                 # Stops managed stack, preserves volumes
 
 # Stage 1: AI-only Parquet extraction + visualization
-poetry run deltx extract --repo-url <url> --output out.parquet [--branch main] [--device auto|cpu|cuda] [--resume partial.parquet] [--verbose]
-poetry run deltx-extract ...            # Equivalent entry point (or: python extract_ai_confidence.py ...)
-poetry run deltx-visualize --input out.parquet [--output-dir dir] [--rolling-window 20] [--bins 20] [--min-author-commits 3] [--dpi 130]
+uv run deltx extract --repo-url <url> --output out.parquet [--branch main] [--device auto|cpu|cuda] [--resume partial.parquet] [--verbose]
+uv run deltx-extract ...                # Equivalent entry point (or: uv run python extract_ai_confidence.py ...)
+uv run deltx-visualize --input out.parquet [--output-dir dir] [--rolling-window 20] [--bins 20] [--min-author-commits 3] [--dpi 130]
 ```
 
 ## Load-Bearing Engineering Invariants
