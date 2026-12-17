@@ -31,10 +31,21 @@ The score is the model's raw softmax mass rather than a calibrated probability, 
 ### Install
 
 ```bash
-git clone https://github.com/your-org/deltx.git
-cd deltx
-poetry install
+git clone https://github.com/DeltxOrg/Deltx.git
+cd Deltx
+uv sync
 ```
+
+To select a specific PyTorch build instead of the default PyPI wheel (mutually exclusive extras):
+
+```bash
+uv sync --extra cpu    # CPU-only wheels (lightweight; used in CI)
+uv sync --extra cu118  # CUDA 11.8 (torch 2.7.x; supports Pascal sm_61 e.g. GTX 1060)
+uv sync --extra cu126  # CUDA 12.6
+uv sync --extra cu128  # CUDA 12.8
+```
+
+When using an extra, pass the same `--extra <name>` (or `--no-sync`) to `uv run` so `uv` keeps that PyTorch wheel installed, e.g. `uv run --extra cu118 deltx dataset ...`.
 
 Requires Python 3.12. The first run downloads the DroidDetect-Base-Binary
 checkpoint (569 MB) into `data/models/droiddetect`.
@@ -43,10 +54,10 @@ checkpoint (569 MB) into `data/models/droiddetect`.
 
 ```bash
 # One file → JSON result
-poetry run deltx-detect analyze --file path/to/module.py
+uv run deltx-detect analyze --file path/to/module.py
 
 # A whole directory → per-file table + commit-level ai_confidence_pct
-poetry run deltx-detect analyze-dir --dir path/to/package
+uv run deltx-detect analyze-dir --dir path/to/package
 ```
 
 Or from Python:
@@ -67,12 +78,12 @@ print(result.file_results[0].distribution)  # the retained per-file distribution
 ```bash
 # For a new checkout: copy .env.example to .env and set SONAR_HOST_URL.
 # Keep your existing .env if you already have one.
-poetry run deltx sonar up
+uv run deltx sonar up
 # Open SONAR_HOST_URL, complete setup, and set a User token in .env as SONAR_TOKEN.
-poetry run deltx dataset /path/to/repository --output dataset.csv
-poetry run deltx dataset /path/to/repository --output all.csv --no-filter
+uv run deltx dataset /path/to/repository --output dataset.csv
+uv run deltx dataset /path/to/repository --output all.csv --no-filter
 # Stop the server while retaining its data:
-poetry run deltx sonar down
+uv run deltx sonar down
 ```
 
 The dataset CSV starts with `repository,commit_hash`, followed by 15 ordered
@@ -94,22 +105,25 @@ Deltx then applies contextual issue weighting and
 SQUALE-inspired nonlinear aggregation to four 0–100 quality scores. Parameters
 are a reproducible research baseline and still require calibration.
 
-See [the dataset and scoring guide](docs/scoring/README.md) for the architecture,
-exact formulas, configuration, Docker setup, schema and limitations. Existing
-`deltx-extract` AI-only Parquet extraction remains available.
+See the module guides for full details:
+
+- [AI authorship detection](docs/detection/README.md) (`deltx-detect`)
+- [AI-only Parquet extraction and visualization](docs/extraction/README.md) (`deltx-extract` / `deltx extract` and `deltx-visualize`)
+- [Full 15-feature dataset and SQUALE scoring](docs/scoring/README.md) (`deltx dataset` and `deltx sonar`)
 
 ### Run the tests
 
 ```bash
-poetry run pytest              # unit + integration (offline, LM mocked)
-poetry run pytest tests/scoring/ -v  # scoring module only
-poetry run ruff check src/
-poetry run mypy src/
+uv run pytest --cov-fail-under=80  # unit + integration (offline, LM mocked)
+uv run pytest tests/scoring/ -v    # scoring module only
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src tests
 ```
 
 Tests never download the checkpoint. Anything requiring real weights is marked
 `@pytest.mark.slow` and deselected by `-m 'not slow'` in `addopts`; run those
-with `poetry run pytest -m slow`.
+with `uv run pytest -m slow`.
 
 ## Scope
 

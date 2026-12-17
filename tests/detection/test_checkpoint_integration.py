@@ -1,7 +1,7 @@
 """End-to-end tests against the real checkpoint.
 
 Marked ``slow``: these download ~600 MB on first run and are excluded from the
-default suite. Run with ``poetry run pytest -m slow``.
+default suite. Run with ``uv run pytest -m slow``.
 
 They exist to catch a specific class of silent failure. Nothing in the published
 artifact pins the output index order — ``config.json`` carries no ``id2label``,

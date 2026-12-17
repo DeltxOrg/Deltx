@@ -34,7 +34,7 @@ and shaping the result — including the commits that changed no Python at all.
 ```mermaid
 flowchart TD
     A["1. Clone repo to a temp dir<br/>resolve the branch to traverse"] --> B
-    B["2. git log --reverse<br/>every commit, oldest first, with parents"] --> C
+    B["2. git log -z --reverse --topo-order<br/>every reachable commit, ancestors first"] --> C
     C["3. Per commit: changed .py files<br/>root ⇒ whole tree; else diff vs first parent"] --> D
     D["4. Read each blob at that commit<br/>git show &lt;sha&gt;:&lt;path&gt;, decode"] --> E
     E["5. Stage 2 scores + aggregates<br/>AIDetectionInference.analyze_commit"] --> F
@@ -43,10 +43,16 @@ flowchart TD
 
 ```
 src/deltx/extraction/
-├── git_history.py   # clone, branch resolve, commit traversal, changed-file detection, blob decode
-├── models.py        # CommitRow — the output schema, as a Pydantic model
-├── pipeline.py      # per-commit orchestration → CommitRow
-└── cli.py           # deltx-extract
+├── git_history.py   # clone, branch resolve, reverse-topo traversal, changed-file detection, blob decode
+├── models.py        # CommitRow — the AI-only Parquet output schema, as a Pydantic model
+├── pipeline.py      # CommitAiConfidenceExtractor — per-commit AI orchestration → CommitRow
+├── storage.py       # atomic Parquet persistence and --resume loading
+├── visualize.py     # static PNG report renderer (deltx-visualize)
+├── checkpoints.py   # isolated shared clone, rename-aware Python diffs, ancestral churn (deltx dataset)
+├── semantics.py     # conservative AST/token semantic fingerprinting (deltx dataset)
+├── topology.py      # static Python import graph, PageRank, ECDF percentiles (deltx dataset)
+├── dataset.py       # full 15-feature CSV + metadata sidecar orchestration (deltx dataset)
+└── cli.py           # CLI entry points: deltx (dataset, extract, sonar) and deltx-extract
 ```
 
 ## CLI
@@ -59,7 +65,8 @@ python extract_ai_confidence.py \
   --device cuda
 ```
 
-Equivalent installed entry point: `poetry run deltx-extract …`.
+Equivalent installed entry points: `uv run deltx-extract …` or `uv run deltx extract …`.
+If you synced with a PyTorch extra (`uv sync --extra cpu|cu118|cu126|cu128`), pass the same `--extra <name>` (or `--no-sync`) to `uv run`.
 
 | Option | Required | Default | Purpose |
 |--------|----------|---------|---------|
@@ -131,7 +138,8 @@ identical content) is excluded; a rename or copy that also changed content
 | Merge commit | Diffed against first parent only |
 | No `.py` changed | Row still recorded; `files_changed_py = 0`, `ai_confidence_pct = NaN` |
 | Deleted file | Excluded (nothing to score) |
-| Empty `.py` | Counted in `files_changed_py`, but 0 LOC so excluded from scoring |
+| Empty / comment-only / too-short `.py` | Counted in `files_changed_py`, but 0 LOC or `< min_tokens_to_score` (10) tokens so excluded from scoring |
+| Boilerplate `.py` (`setup.py`, `conftest.py`, `__pycache__`) | Counted in `files_changed_py`, skipped by Stage 2 rules so excluded from scoring |
 | Binary / undecodable `.py` | Skipped with a warning; counted as changed, not scored |
 | Renamed only | Excluded; renamed **and** modified scores the new path |
 | Oversized file | Chunked on top-level AST boundaries by Stage 2, then scored — not truncated |
@@ -172,7 +180,7 @@ history without loading the table by hand.
 ```bash
 python visualize_ai_confidence.py --input results/repo_ai_confidence.parquet
 # or, installed:
-poetry run deltx-visualize --input results/repo_ai_confidence.parquet
+uv run deltx-visualize --input results/repo_ai_confidence.parquet
 ```
 
 Five figures are written to `<input-dir>/<repo>_charts/` (override with
@@ -197,7 +205,7 @@ and shown only as the timeline rug, never counted as `0`.
 ## Testing
 
 ```bash
-poetry run pytest tests/extraction        # real git, mocked detector — no download
+uv run pytest tests/extraction        # real git, mocked detector — no download
 ```
 
 The tests script real Git repositories (fast, offline, deterministic) to

@@ -20,8 +20,8 @@ def run_process(
     try:
         # Callers provide command-specific literal argument vectors; shell=False
         # is the safety boundary for this shared executor.
-        result = subprocess.run(
-            list(args),  # noqa: S603
+        result = subprocess.run(  # noqa: S603
+            list(args),
             cwd=cwd,
             env=env,
             timeout=timeout,

@@ -1,7 +1,7 @@
 """Runtime configuration for Deltx.
 
 Every field is overridable via a ``DELTX_``-prefixed environment variable or a
-``.env`` file, e.g. ``DELTX_DEVICE=cuda`` or ``DELTX_BATCH_SIZE=16``.
+``.env`` file, e.g. ``DELTX_DEVICE=cuda`` or ``DELTX_MAX_SEQUENCE_LENGTH=4096``.
 """
 
 from pathlib import Path

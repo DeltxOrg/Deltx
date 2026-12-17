@@ -75,7 +75,7 @@ class DockerSonarScanner:
     ) -> list[str]:
         """Literal argv; authentication lives in a temporary protected settings file."""
         args = ["docker", "run", "--rm"]
-        if hasattr(os, "getuid"):
+        if sys.platform != "win32":
             args.extend(["--user", f"{os.getuid()}:{os.getgid()}"])
         if sys.platform.startswith("linux"):
             args.extend(["--network", "host"])

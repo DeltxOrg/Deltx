@@ -162,8 +162,8 @@ commit.ai_confidence_pct  # LOC-weighted, [0, 100]
 ```
 
 ```bash
-poetry run deltx-detect analyze --file module.py
-poetry run deltx-detect analyze-dir --dir src/my_package
+uv run deltx-detect analyze --file module.py [--verbose]
+uv run deltx-detect analyze-dir --dir src/my_package [--verbose]
 ```
 
 Skipped automatically: non-`.py`, `setup.py`, `conftest.py`, and anything under
@@ -172,8 +172,10 @@ counted as 0.0; a commit with nothing scorable scores 0.0.
 
 ## Configuration
 
-`DeltxConfig` is a Pydantic `BaseSettings`; every field is overridable via a
-`DELTX_`-prefixed environment variable or `.env` (e.g. `DELTX_DEVICE=cuda`).
+`DeltxConfig` inherits from `PrefixedSettings` (a Pydantic `BaseSettings`
+subclass in `deltx.common.settings`), so every field is overridable via a
+`DELTX_`-prefixed environment variable or `.env` (e.g. `DELTX_DEVICE=cuda`)
+without colliding with `SONAR_*` keys while still rejecting typos (`extra="forbid"`).
 
 | Field | Default | Purpose |
 |-------|---------|---------|
@@ -192,11 +194,20 @@ scoring is one sequence per forward pass to keep results independent of batch
 composition. `test_scoring_is_independent_of_batch_composition` asserts that
 padding really does change the output.
 
+To install a specific PyTorch build for your hardware, sync with one of the
+mutually exclusive extras (`cpu`, `cu118`, `cu126`, `cu128`) and pass the same
+`--extra` (or `--no-sync`) to `uv run`:
+
+```bash
+uv sync --extra cu118   # CUDA 11.8 (torch 2.7.x; supports Pascal sm_61 GPUs)
+uv run --extra cu118 deltx-detect analyze --file module.py
+```
+
 ## Testing
 
 ```bash
-poetry run pytest              # default suite; no downloads, detector mocked
-poetry run pytest -m slow      # real weights (569 MB first run)
+uv run pytest              # default suite; no downloads, detector mocked
+uv run pytest -m slow      # real weights (569 MB first run)
 ```
 
 The offline guarantee comes from `-m 'not slow'` in `addopts`, not from the
