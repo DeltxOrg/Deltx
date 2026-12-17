@@ -194,6 +194,15 @@ scoring is one sequence per forward pass to keep results independent of batch
 composition. `test_scoring_is_independent_of_batch_composition` asserts that
 padding really does change the output.
 
+To install a specific PyTorch build for your hardware, sync with one of the
+mutually exclusive extras (`cpu`, `cu118`, `cu126`, `cu128`) and pass the same
+`--extra` (or `--no-sync`) to `uv run`:
+
+```bash
+uv sync --extra cu118   # CUDA 11.8 (torch 2.7.x; supports Pascal sm_61 GPUs)
+uv run --extra cu118 deltx-detect analyze --file module.py
+```
+
 ## Testing
 
 ```bash

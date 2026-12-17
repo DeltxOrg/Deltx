@@ -66,6 +66,7 @@ python extract_ai_confidence.py \
 ```
 
 Equivalent installed entry points: `uv run deltx-extract …` or `uv run deltx extract …`.
+If you synced with a PyTorch extra (`uv sync --extra cpu|cu118|cu126|cu128`), pass the same `--extra <name>` (or `--no-sync`) to `uv run`.
 
 | Option | Required | Default | Purpose |
 |--------|----------|---------|---------|

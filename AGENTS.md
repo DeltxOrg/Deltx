@@ -75,7 +75,11 @@ Deltx is a PhD research prototype (with product ambitions) that predicts softwar
 
 ```bash
 # Environment setup
-uv sync                                 # Installs runtime + dev dependencies from uv.lock
+uv sync                                 # Default PyPI torch + dev dependencies from uv.lock
+uv sync --extra cpu                     # CPU-only torch (also used by CI)
+uv sync --extra cu118                   # CUDA 11.8 torch (<2.8; supports Pascal sm_61 GPUs)
+uv sync --extra cu126                   # CUDA 12.6 torch (also available: --extra cu128)
+# Note: when synced with a torch extra, pass --extra <name> or --no-sync to `uv run`.
 
 # Quality checks (run before committing)
 uv run pytest --cov-fail-under=80       # Default offline suite (addopts includes -m 'not slow')

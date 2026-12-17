@@ -47,6 +47,8 @@ uv run deltx sonar up
 # Set SONAR_TOKEN in the environment or your untracked .env file.
 uv run deltx dataset /path/to/python-repository --output dataset.csv
 uv run deltx dataset /path/to/python-repository --output all.csv --no-filter
+# If synced with a PyTorch extra (e.g. `uv sync --extra cu118` or `cu126`),
+# pass `--extra <name>` (or `--no-sync`) to `uv run`.
 uv run deltx sonar down  # retains volumes
 ```
 

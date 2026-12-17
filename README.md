@@ -36,6 +36,17 @@ cd Deltx
 uv sync
 ```
 
+To select a specific PyTorch build instead of the default PyPI wheel (mutually exclusive extras):
+
+```bash
+uv sync --extra cpu    # CPU-only wheels (lightweight; used in CI)
+uv sync --extra cu118  # CUDA 11.8 (torch 2.7.x; supports Pascal sm_61 e.g. GTX 1060)
+uv sync --extra cu126  # CUDA 12.6
+uv sync --extra cu128  # CUDA 12.8
+```
+
+When using an extra, pass the same `--extra <name>` (or `--no-sync`) to `uv run` so `uv` keeps that PyTorch wheel installed, e.g. `uv run --extra cu118 deltx dataset ...`.
+
 Requires Python 3.12. The first run downloads the DroidDetect-Base-Binary
 checkpoint (569 MB) into `data/models/droiddetect`.
 
